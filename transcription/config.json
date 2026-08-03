@@ -1,0 +1,31 @@
+{
+  "provider": "local",
+  "_comment": "Set provider to 'service' once the transcription service details are supplied. 'local' derives word timings from the Windows SAPI engine's own SpeakProgress marks, calibrated against the real audio.",
+  "service": {
+    "base_url": "",
+    "endpoint": "",
+    "method": "POST",
+    "auth": {
+      "type": "none",
+      "header_name": "Authorization",
+      "token_env_var": "TRANSCRIPTION_API_KEY"
+    },
+    "request": {
+      "audio_field": "file",
+      "extra_fields": {}
+    },
+    "response": {
+      "words_path": "words",
+      "word_key": "word",
+      "start_key": "start",
+      "end_key": "end",
+      "time_unit": "seconds"
+    },
+    "poll": {
+      "enabled": false,
+      "status_path": "",
+      "interval_seconds": 2,
+      "timeout_seconds": 600
+    }
+  }
+}

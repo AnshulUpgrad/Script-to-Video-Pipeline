@@ -1,0 +1,2 @@
+import React from 'react'; import {ApprovedCard} from '../components/ApprovedCard'; import type {SceneProps} from '../types';
+export const Scene005: React.FC<SceneProps> = (p) => <ApprovedCard {...p} kicker="CAUSAL MASK" title="No peeking ahead" body="Future-token cells are replaced with −∞ before softmax." items={["Past: allowed","Present: allowed","Future: masked"]} mixed/>; export default Scene005;

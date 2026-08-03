@@ -1,0 +1,23 @@
+{
+  "name": "explainer-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Composition and render layer for the script-to-explainer pipeline",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render MainComposition ../output/final/final-video.mp4 --log=verbose",
+    "still": "remotion still MainComposition ../output/previews/frame.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.502",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.502"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
+    "typescript": "5.7.2"
+  }
+}

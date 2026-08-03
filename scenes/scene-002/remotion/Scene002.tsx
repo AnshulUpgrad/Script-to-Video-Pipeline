@@ -1,0 +1,2 @@
+import React from 'react'; import {ApprovedCard} from '../components/ApprovedCard'; import type {SceneProps} from '../types';
+export const Scene002: React.FC<SceneProps> = (p) => <ApprovedCard {...p} kicker="PROJECT" title="Q · K · V" body="Embeddings become three learned views, then Q meets Kᵀ." items={["Query: what to look for","Key: what matches","Value: what to retrieve"]} mixed/>; export default Scene002;

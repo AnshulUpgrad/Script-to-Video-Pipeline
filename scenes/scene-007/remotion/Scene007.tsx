@@ -1,0 +1,2 @@
+import React from 'react'; import {ApprovedCard} from '../components/ApprovedCard'; import type {SceneProps} from '../types';
+export const Scene007: React.FC<SceneProps> = (p) => <ApprovedCard {...p} kicker="MULTI-HEAD ATTENTION" title="Different heads, different relationships" body="Lower-dimensional subspaces run in parallel, then concatenate." items={["Head 1: syntax","Head 2: reference","Head 3: position"]}/>; export default Scene007;

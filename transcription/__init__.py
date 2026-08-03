@@ -1,0 +1,1 @@
+"""Word-timestamp acquisition layer."""

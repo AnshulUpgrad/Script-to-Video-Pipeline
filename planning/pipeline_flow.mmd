@@ -1,0 +1,23 @@
+flowchart LR
+    A["Script<br/><b>input/script.txt</b>"]
+
+    B["Process<br/>• Audio: scripts/generate_audio.py<br/>• TTS: tts/synthesize.ps1<br/>• Timing: scripts/transcribe.py<br/>• Planning: segment_spec.json<br/>• Frames: scripts/segment.py<br/><i>Planning is AI/manual; timing is rule-based</i>"]
+
+    C["Level 1: Card review<br/>• Cards: segment_spec.json<br/>• UI: scripts/review_plan.py<br/>• Decisions: plan_review.json"]
+
+    D["Build scenes<br/>• Brief: scenes/scene-XXX/scene.json<br/>• Remotion: SceneXXX.tsx<br/>• Manim: scene.py<br/><i>Currently AI/manual generated</i>"]
+
+    E["Render Manim assets<br/>• scripts/render_manim.py<br/>• Shared: manim_lib/*<br/>• Output: public/manim/*.webm"]
+
+    F["Remotion full-video preview<br/>• Timeline: scripts/build_timeline.py<br/>• Composition: MainComposition.tsx<br/>• Registry: src/generated/*<br/>• Start: npm run studio"]
+
+    G["Final render<br/>• Final Manim quality<br/>• npm run render<br/>• output/final/final-video.mp4"]
+
+    A --> B
+    B --> C
+    C -- "Approved" --> D
+    D --> E
+    E --> F
+    F -- "Planning change" --> C
+    F -- "Scene change" --> D
+    F -- "Approved" --> G

@@ -1,0 +1,2 @@
+# Direct Python dependency. Transitive packages are resolved by pip.
+manim==0.20.1
