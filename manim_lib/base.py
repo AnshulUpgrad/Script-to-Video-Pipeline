@@ -86,6 +86,37 @@ class ExplainerScene(Scene):
                 f"shorten the animation or re-segment."
             )
 
+    def wait_until(self, t: float) -> None:
+        """Hold the frame until scene-local time t. No-op if already past."""
+        remaining = t - self.elapsed()
+        if remaining > 0.001:
+            self.wait(remaining)
+
+    def until(self, t: float, minimum: float | None = None) -> float:
+        """
+        Run time that carries the current animation up to scene-local time t.
+
+            self.play(Create(axis), run_time=self.until(1.83))
+
+        guidelines/animation_rules.md requires a beat to land on the word
+        that names it, taken from the word timestamps rather than from a
+        scene-relative time that happens to look right. The times passed
+        here come from scripts/sync_frames.py.
+
+        Reads the real elapsed clock rather than a precomputed schedule, so
+        a scene can wait, play several animations at once or add a beat
+        without every later cue drifting. A cue that has already passed
+        collapses to one frame rather than running backwards; the tail is
+        still reconciled by hold(), which reports the overrun.
+
+        This and budget() are alternatives, not to be mixed inside one
+        scene: budget() divides the segment by weight when the beats are
+        evenly paced, until() pins them to specific words when they are
+        not.
+        """
+        floor = minimum if minimum is not None else 1.0 / config.frame_rate
+        return max(floor, t - self.elapsed())
+
     def budget(self, *weights: float) -> list[float]:
         """
         Split the segment duration across animation steps by weight,
@@ -122,62 +153,3 @@ class ExplainerScene(Scene):
         want = max(0.0, budget - floor * len(clamped))
         k = (want / slack) if slack > 0 else 0.0
         return [floor + (t - floor) * k for t in clamped]
-
-    # --- shared furniture --------------------------------------------------
-
-    def loss_axes(self, x_span: float = 3.4, width_frac: float = 0.82,
-                  height_frac: float = 0.6):
-        """
-        The loss landscape used by scenes 004, 005, 007 and 008.
-
-        Deliberately identical framing across those scenes so the curve
-        reads as one continuous object the whole video refers back to.
-        """
-        from manim import Axes
-
-        axes = Axes(
-            x_range=[-x_span, x_span, 1],
-            y_range=[0, 6, 2],
-            x_length=self.fw * width_frac,
-            y_length=self.fh * height_frac,
-            axis_config={
-                "color": theme.BORDER,
-                "stroke_width": theme.STROKE_THIN,
-                "include_ticks": False,
-                "include_tip": False,
-            },
-        )
-
-        # The weight axis is symmetric about zero, so Manim draws the loss
-        # axis straight up the middle of the plot, where it reads as a stray
-        # line cutting through the curve. The baseline alone carries the
-        # framing; the vertical is only noise here.
-        axes.get_y_axis().set_opacity(0)
-
-        return axes
-
-    @staticmethod
-    def loss(x: float) -> float:
-        """f(w) = 0.45 w^2 + 0.5 -- steep flanks, a readable basin."""
-        return 0.45 * x * x + 0.5
-
-    @staticmethod
-    def loss_grad(x: float) -> float:
-        return 0.9 * x
-
-    def descent_path(self, x0: float, lr: float, steps: int) -> list[float]:
-        """Real gradient descent iterates, not a hand-drawn approximation."""
-        xs = [x0]
-        x = x0
-        for _ in range(steps):
-            x = x - lr * self.loss_grad(x)
-            xs.append(x)
-        return xs
-
-    def curve(self, axes, x_span: float = 3.4, color=None):
-        return axes.plot(
-            self.loss,
-            x_range=[-x_span, x_span],
-            color=color or theme.ACCENT,
-            stroke_width=theme.STROKE,
-        )

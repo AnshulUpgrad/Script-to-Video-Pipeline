@@ -1,7 +1,81 @@
-Scaled Dot-Product Attention Mechanics (TECH 501)
+Same cars. Same data. Different question.
 
-Large language models rely on the scaled dot-product attention mechanism to determine contextual importance across sequences. The process begins by projecting input embeddings into three distinct learned matrices: Queries, Keys, and Values. We first calculate the dot product of the Query matrix $Q$ and the transposed Key matrix $K^T$. This mathematical operation produces an $N \times N$ matrix of raw alignment scores, where $N$ is the sequence length. This matrix indicates how much focus each token should place on every other token in the sequence. However, as the hidden dimension $d_k$ grows, these dot products yield exceedingly large variance, pushing the subsequent softmax function into regions with vanishing gradients.
+Last time we asked how much a car would sell for. Now ask this instead. If you list it at your asking price, will it actually sell within thirty days?
 
-To stabilize the learning dynamics, we scale the scores by dividing them by the square root of $d_k$. Mathematically, the core operation is $\text{softmax}(\frac{Q K^T}{\sqrt{d_k}})V$. In Python, executing this looks like `np.dot(Q, K.T)` divided by `np.sqrt(d_k)`. In autoregressive tasks like next-token prediction, we must prevent tokens from attending to future tokens. We achieve this by applying a causal mask to the scaled scores before the softmax operation. The mask replaces the upper triangular part of the $N \times N$ matrix with negative infinity. When passed through the softmax function, these masked values become exactly zero.
+That is a yes or no. Not an amount. And that single change rebuilds the model from the ground up.
 
-Finally, applying the softmax normalizes the unmasked scores into a probability distribution summing to 1. We then multiply this distribution by the Value matrix $V$. In practice, models do not use a single attention operation; they use Multi-Head Attention, projecting the queries, keys, and values into multiple lower-dimensional subspaces and concatenating the results. This allows the model to jointly attend to information from different representation subspaces. From a computational perspective, the $N \times N$ matrix multiplication represents a quadratic time and memory complexity, $O(N^2)$. This is why extending the context window of LLMs requires sophisticated infrastructure engineering like FlashAttention, which optimizes GPU memory reads and writes, or KV-caching, which stores previously computed keys and values during inference to prevent redundant matrix multiplications.
+Same four features. Kilometres driven, age, brand, complete service history. Only the target has changed. Write it as one if the car sold within thirty days, zero if it sat there.
+
+The tempting move is to reuse what we already built. Fit a straight line to those ones and zeros, and read the output as the probability of a quick sale.
+
+It breaks in two ways. The first is obvious. The second is the one that matters.
+
+The obvious failure. A line has no ceiling and no floor. Feed it a nearly new car and it happily predicts a one point four probability of selling. Feed it a wreck with three hundred thousand kilometres and it predicts minus zero point three. Neither of those is a probability. You could clip the output at zero and one, but then the function is flat in those regions, and a flat function has no slope, and an optimiser that follows slopes now has nothing to follow. You would be fixing the output by breaking the training.
+
+The subtler failure. Suppose you are cleverer than that. You wrap the line in some S shaped squashing function so it can never escape zero and one, then minimise squared error as before. The range problem is gone. But the cost surface you get is not convex. It grows local dips, and gradient descent can settle into one that is not the true minimum, with nothing to tell you it happened.
+
+So the real problem is not that probabilities are bounded. It is that the obvious repair wrecks the optimisation. We want a construction where the bounding and the convexity both fall out on their own. And we get that by changing what the linear part predicts.
+
+Here is the reframe. This is a mismatch of ranges. A probability is trapped between zero and one. A straight line runs across every real number there is. You cannot set those two things equal and expect it to work.
+
+So rather than crushing the line down to fit the probability, we stretch the probability out until it can meet the line. Two steps.
+
+Step one, odds. The probability it sells, divided by the probability it does not. If the chance of selling is zero point eight, the chance of not selling is zero point two, and the odds are four. Four to one on. Now watch the range. As probability climbs toward one, the odds run off to infinity. The ceiling is gone. But odds still cannot go below zero.
+
+Step two, take the logarithm. Log of a number just above zero is a large negative number. Log of one is zero. Log of something huge is a large positive number. So log odds runs from minus infinity all the way to plus infinity. The floor is gone too.
+
+Now the ranges finally match, and we can write the model honestly.
+
+Log of p over one minus p, equals beta transpose x.
+
+That is logistic regression. It is not a line fitted to a probability. It is a line fitted to the log odds of a probability. That transformation has a name, the logit, and it is what connects the linear part to the thing we are predicting.
+
+Remember that sentence. It is the most useful thing here for interpreting the model later.
+
+Of course we want an actual probability back out. So invert it. Call the linear part z.
+
+Log of p over one minus p equals z. Exponentiate both sides. P over one minus p equals e to the z. Multiply across. P equals e to the z, minus p times e to the z. Gather the p terms. P times the quantity one plus e to the z, equals e to the z. Divide, then divide top and bottom by e to the z.
+
+And out comes. P equals one, over one plus e to the minus z. The sigmoid function.
+
+Notice what just happened. We never went hunting for an S shaped curve. We never drew one and decided it looked about right. We insisted that log odds be linear, ran the algebra backwards, and the sigmoid is simply what appeared. It is the inverse of the logit, nothing more mysterious than that.
+
+Check the ends. At z equals zero, p is one half. Push z far positive and p approaches one. Far negative and it approaches zero. Bounded by construction, with no clipping anywhere.
+
+Now, how do we fit it?
+
+For linear regression we minimised squared error, and we saw that this was really maximum likelihood assuming bell curve noise. Here the outcome is not a bell curve. It is a biased coin flip. So let us apply the same principle to the right distribution.
+
+For a single car, the model says the chance of selling is y hat, so the chance of not selling is one minus y hat. We can write both cases as one expression by using the outcome itself as an exponent. Y hat to the power y, times one minus y hat, to the power one minus y. If y is one, the second factor becomes one and you are left with y hat. If y is zero, the first factor becomes one. Two cases, one formula.
+
+Multiply that across every car and you have the likelihood of your whole dataset. Take logarithms, so the product becomes a sum and no numbers underflow. Flip the sign, because minimising is more convenient. What you end up with is the negative average of, y times log y hat, plus one minus y, times log of one minus y hat.
+
+This is binary cross entropy. Also called log loss. Also called negative log likelihood. Three names, one object.
+
+And look at how it behaves. Predict zero point nine nine when the car really did sell, and the log is almost zero. Barely any penalty. Predict zero point zero one when it really did sell, and the log is about minus four point six. A savage penalty. As you approach being confident and wrong, the loss runs away toward infinity.
+
+So it does not merely want you to be right. It wants your confidence to be honest.
+
+And critically, this loss is convex. One minimum, and it is the global one. Gradient descent will find it. That is exactly what we could not get from squared error, and it is why cross entropy is the standard choice rather than just a popular one.
+
+Differentiating it looks grim until you notice one identity. The derivative of the sigmoid equals the sigmoid times one minus the sigmoid. It is expressible in terms of itself.
+
+Run that through the chain rule and the sigmoid derivative cancels against the denominators coming from the log terms. Nearly everything disappears, and what survives is the gradient equals y hat minus y, times x.
+
+The error, times the input.
+
+Which is precisely the gradient we had for linear regression. Different model, different loss, same structure underneath. That is not a coincidence, and it is why so much of classical machine learning looks like the same update rule wearing different clothes.
+
+Two things that matter in practice.
+
+First, the boundary. The model outputs exactly one half when z equals zero, which is a flat surface through the feature space. So logistic regression draws a straight boundary. The sigmoid bends the output, never the boundary.
+
+Which means there are patterns it simply cannot express. Everyone knows that heavy mileage is nearly irrelevant on a two year old car and devastating on a twelve year old one. That is an interaction. Mileage matters, but only conditional on age. Logistic regression can weigh mileage, and it can weigh age, but it cannot say that one depends on the other. You would have to construct that combined feature by hand and feed it in yourself.
+
+Hold onto that limitation, because it is exactly where decision trees start.
+
+Second, interpretation. Because the model lives in log odds space, each coefficient is a change in log odds per unit of that feature. Exponentiate it and you get an odds ratio. If the coefficient on having a full service history is zero point seven, then e to the zero point seven is about two, and you can say plainly that a complete service history roughly doubles the odds of a quick sale, everything else held equal. That is a clean, checkable claim, and very few models hand you one. It is why this model is still everywhere in banking, insurance and medicine.
+
+And one last thing. One half is a default threshold, not a law. The model gives you a probability. Turning it into a decision is a separate choice, governed by what your two kinds of mistake actually cost you. Collapsing those two steps into one is among the most common mistakes in applied classification.
+
+That is the mental model. Logistic regression is an ordinary linear model that lives in log odds space, and the sigmoid is just the door back out into probability. The line is still a line. You are only looking at it in different coordinates.

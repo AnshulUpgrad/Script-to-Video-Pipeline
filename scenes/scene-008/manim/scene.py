@@ -1,71 +1,56 @@
 """
-scene-008 | manim | 55.32s -> 61.30s (5.98s)
+scene-008 | manim | 90.00s -> 105.03s (15.02s)
 
-"A well chosen learning rate moves quickly at first, and then settles
-smoothly into the valley."
+"The subtler failure. Suppose you are cleverer than that. You wrap the
+line in some S shaped squashing function so it can never escape zero and
+one, then minimise squared error as before. The range problem is gone."
 
-eta = 0.62 gives factor (1 - 0.9*eta) = 0.442. The shrinking steps are not
-staged: geometric decay is what this step size does on this curve, so the
-early steps are large and the late ones are small for free.
-
-Same framing as scenes 005 and 007 so the three learning rates read as
-three attempts at the same problem.
+The failed straight-line fit from earlier scenes morphs into an S-shaped
+curve bounded in [0, 1]. A "squared error" label names what is still being
+minimised, and dashed bounds at 0 and 1 mark the range problem vanishing --
+the setup for scene-009, where the cost surface this produces turns out
+not to be convex.
 """
 
-from manim import Create, Dot, Flash, FadeIn, VGroup, DOWN, LEFT, UP
+from manim import Create, DashedLine, FadeIn, ReplacementTransform, Write, LEFT, RIGHT, UP
 
-from manim_lib import ExplainerScene, theme
-
-X_START = -2.8
-LR = 0.62
-STEPS = 6
+from manim_lib import ExplainerScene, logistic, theme
 
 
 class Scene008(ExplainerScene):
     def construct(self):
-        t_curve, t_head, t_dot, t_steps, t_flash, t_valley = self.budget(
-            0.8, 0.3, 0.25, 3.3, 0.45, 0.3
+        ax = logistic.prob_axes(self)
+        x_label, y_label = logistic.prob_axis_labels(ax)
+        dots = logistic.binary_dots(ax)
+        line = logistic.naive_line(ax, clip_y=(ax.y_range[0], ax.y_range[1]))
+
+        self.play(Create(ax), FadeIn(x_label), FadeIn(y_label), run_time=self.until(1.2))
+        self.play(FadeIn(dots), run_time=self.until(2.4))
+        self.play(Create(line), run_time=self.until(3.6))
+
+        # 'S shaped squashing function' -- the line becomes a bounded curve.
+        curve = logistic.sigmoid_curve(ax)
+        self.play(
+            ReplacementTransform(line, curve),
+            run_time=self.until(5.63),
         )
 
-        axes = self.loss_axes(width_frac=0.78, height_frac=0.6)
-        axes.shift(DOWN * 0.4)
-        curve = self.curve(axes, color=theme.TEXT_MUTED)
+        cost_label = theme.label("squared error", theme.SIZE_LABEL, theme.TEXT_DIM)
+        cost_label.next_to(ax, UP, buff=0.25).shift(LEFT * self.fw * 0.2)
+        self.play(Write(cost_label), run_time=self.until(8.6))
 
-        head = theme.label("well chosen", theme.SIZE_BODY, theme.SUCCESS)
-        head.to_edge(UP, buff=0.5)
+        # 'range problem is gone' -- the [0, 1] band is called out explicitly.
+        top = DashedLine(
+            ax.c2p(logistic.X_MIN, 1), ax.c2p(logistic.X_MAX, 1),
+            color=theme.ACCENT_2, stroke_width=theme.STROKE_THIN, dash_length=0.10,
+        )
+        bottom = DashedLine(
+            ax.c2p(logistic.X_MIN, 0), ax.c2p(logistic.X_MAX, 0),
+            color=theme.ACCENT_2, stroke_width=theme.STROKE_THIN, dash_length=0.10,
+        )
+        bound_caption = theme.label("bounded in [0, 1]", theme.SIZE_LABEL, theme.ACCENT_2)
+        bound_caption.next_to(ax, UP, buff=0.25).shift(RIGHT * self.fw * 0.24)
 
-        self.play(Create(curve), FadeIn(axes), run_time=t_curve)
-        self.play(FadeIn(head, shift=DOWN * 0.12), run_time=t_head)
-
-        xs = self.descent_path(X_START, LR, STEPS)
-        dot = Dot(axes.c2p(xs[0], self.loss(xs[0])), radius=0.1,
-                  color=theme.SUCCESS)
-        self.play(FadeIn(dot, scale=0.5), run_time=t_dot)
-
-        # Step run_times shrink with the steps themselves, so the motion
-        # decelerates into the basin instead of stepping at a fixed cadence.
-        # fit() keeps the geometric tail from inflating the total once the
-        # shortest steps hit the one-frame floor.
-        lengths = [abs(b - a) for a, b in zip(xs, xs[1:])]
-        span = sum(lengths) or 1.0
-        step_times = self.fit([t_steps * L / span for L in lengths], t_steps)
-        trail = VGroup()
-
-        for (a, b), t_step in zip(zip(xs, xs[1:]), step_times):
-            leg = axes.plot(self.loss, x_range=[a, b],
-                            color=theme.SUCCESS, stroke_width=theme.STROKE + 1)
-            self.play(
-                Create(leg),
-                dot.animate.move_to(axes.c2p(b, self.loss(b))),
-                run_time=t_step,
-            )
-            trail.add(leg)
-
-        valley = theme.label("minimum", theme.SIZE_LABEL, theme.TEXT_DIM)
-        valley.next_to(axes.c2p(0, self.loss(0)), DOWN, buff=0.3)
-
-        self.play(Flash(dot, color=theme.SUCCESS, line_length=0.18,
-                        flash_radius=0.32, num_lines=10), run_time=t_flash)
-        self.play(FadeIn(valley), run_time=t_valley)
+        self.play(Create(top), Create(bottom), FadeIn(bound_caption), run_time=self.until(12.84))
 
         self.hold()

@@ -1,12 +1,1520 @@
 {
   "segments": [
-    {"start_word_index":0,"core_idea":"Introduce scaled dot-product attention as contextual importance across a sequence.","takeaway":"Attention decides which tokens matter to one another.","engine":"remotion","engine_reason":"Title and token-level overview are layout-driven.","layout":{"type":"centered-stack","notes":"Title above a row of tokens with connecting attention arcs."},"card":{"title":"Attention assigns context","purpose":"Introduce attention as a mechanism for contextual importance.","preview":{"kicker":"TECH 501","heading":"Which tokens matter?","body":"Attention connects each token to the context it needs.","items":["Token sequence","Context","Importance"],"manim_description":""}},"visual_sequence":["Title fades in.","Token chips appear left to right.","Context links draw between tokens.","One token's incoming links brighten."],"sync_moments":["'contextual importance' - links brighten"],"assets":[],"transition_in":"Fade from black.","transition_out":"Fade."},
-    {"start_word_index":29,"core_idea":"Project embeddings into Queries, Keys, and Values, then compute QK^T alignment scores.","takeaway":"Q asks, K matches, and V carries the information to retrieve.","engine":"mixed","engine_reason":"Remotion keeps the Q/K/V labels readable while Manim builds the matrix product beside them.","layout":{"type":"split-screen","left_width_percent":38,"right_width_percent":62,"notes":"Left glossary and embedding cards; right matrix transformation."},"card":{"title":"From embeddings to scores","purpose":"Show the learned Q, K, V projections and the first matrix multiplication.","preview":{"kicker":"PROJECT","heading":"Q · K · V","body":"Embeddings become three learned views, then Q meets Kᵀ.","items":["Query: what to look for","Key: what matches","Value: what to retrieve"],"manim_description":"A Q matrix multiplies a transposed K matrix to form an N×N score grid."}},"visual_sequence":["Embedding column splits into Q, K, and V.","Glossary lines highlight in sequence.","Q and Kᵀ move together.","An N×N score matrix fills cell by cell."],"sync_moments":["'Queries, Keys, and Values' - three projections land","'dot product' - matrices multiply","'N × N matrix' - grid completes"],"assets":[],"transition_in":"Fade.","transition_out":"Fade."},
-    {"start_word_index":80,"core_idea":"The score matrix represents how much each token focuses on every other token, but large d_k creates unstable variance and vanishing softmax gradients.","takeaway":"Raw dot products can make softmax overly confident and hard to train.","engine":"manim","engine_reason":"The score grid and softmax saturation are mathematical state changes best shown procedurally.","layout":{"type":"full-frame-manim","notes":"Score heatmap centered, with a softmax response curve beneath."},"card":{"title":"Why raw scores are unstable","purpose":"Explain the failure mode caused by growing hidden dimension.","preview":{"kicker":"RAW ALIGNMENT","heading":"Large scores saturate softmax","body":"As d_k grows, variance grows and gradients vanish.","items":[],"manim_description":"An N×N heatmap becomes high-contrast as d_k increases; the softmax curve saturates and its gradient fades."}},"visual_sequence":["Score grid appears with moderate contrast.","d_k increases and the grid becomes extreme.","Softmax bars collapse toward one-hot values.","A gradient indicator fades toward zero."],"sync_moments":["'hidden dimension d_k grows' - contrast intensifies","'vanishing gradients' - gradient indicator fades"],"assets":[],"transition_in":"Fade.","transition_out":"Fade."},
-    {"start_word_index":121,"core_idea":"Scale scores by sqrt(d_k), expressing the core softmax(QK^T/sqrt(d_k))V operation and its Python equivalent.","takeaway":"Dividing by sqrt(d_k) keeps scores in a learnable range.","engine":"mixed","engine_reason":"Manim assembles the equation while Remotion presents the readable Python implementation.","layout":{"type":"split-screen","left_width_percent":42,"right_width_percent":58,"notes":"Left equation and denominator callout; right code panel with highlighted operations."},"card":{"title":"Stabilize with scaling","purpose":"Show the scaling step and connect the equation to implementation.","preview":{"kicker":"SCALE","heading":"Divide by √d_k","body":"The denominator controls the score magnitude before softmax.","items":["QKᵀ","÷ √d_k","softmax · V"],"manim_description":"The denominator √d_k drops beneath QKᵀ and the complete attention equation resolves."}},"visual_sequence":["QKᵀ appears.","√d_k slides under the fraction bar.","Softmax and V complete the equation.","Python lines highlight dot, transpose, and sqrt."],"sync_moments":["'dividing' - denominator appears","'core operation' - equation completes","'np.sqrt(d_k)' - code highlight"],"assets":[],"transition_in":"Fade.","transition_out":"Fade."},
-    {"start_word_index":178,"core_idea":"Apply a causal mask before softmax so autoregressive tokens cannot attend to future tokens; masked values become zero.","takeaway":"The triangular mask enforces the left-to-right information boundary.","engine":"mixed","engine_reason":"A persistent token timeline is readable in Remotion while Manim animates the upper-triangular mask and zeroed softmax cells.","layout":{"type":"split-screen","left_width_percent":35,"right_width_percent":65,"notes":"Left next-token timeline; right N×N attention matrix with causal triangle."},"card":{"title":"Block the future","purpose":"Explain causal masking for next-token prediction.","preview":{"kicker":"CAUSAL MASK","heading":"No peeking ahead","body":"Future-token cells are replaced with −∞ before softmax.","items":["Past: allowed","Present: allowed","Future: masked"],"manim_description":"The upper triangle of an N×N matrix is covered by a dark mask labelled −∞; after softmax those cells read 0."}},"visual_sequence":["Tokens enter left to right.","Upper-triangular cells receive the mask.","−∞ labels appear in masked cells.","Softmax transforms masked cells to exact zeros."],"sync_moments":["'future tokens' - upper triangle darkens","'negative infinity' - labels appear","'exactly zero' - zero values resolve"],"assets":[],"transition_in":"Fade.","transition_out":"Fade."},
-    {"start_word_index":237,"core_idea":"Softmax normalizes scores into probabilities summing to one, then the distribution multiplies V.","takeaway":"Attention weights become a weighted mixture of the Value vectors.","engine":"manim","engine_reason":"Normalization and weighted aggregation are best communicated through an animated numeric matrix transformation.","layout":{"type":"full-frame-manim","notes":"One attention row expands into probability bars, then contracts into a weighted V output."},"card":{"title":"Turn scores into information","purpose":"Show normalization and retrieval from the Value matrix.","preview":{"kicker":"WEIGHTED SUM","heading":"Probabilities × V","body":"The weights sum to 1, then retrieve a blended value.","items":[],"manim_description":"A score row becomes probability bars summing to 1, which multiply corresponding V rows and combine into one output vector."}},"visual_sequence":["Unnormalized score row appears.","Softmax bars normalize and display a sum of 1.","Bars connect to rows of V.","Weighted rows combine into the output."],"sync_moments":["'probability distribution' - bars normalize","'summing to 1' - total badge appears","'multiply ... V' - weighted rows combine"],"assets":[],"transition_in":"Fade.","transition_out":"Fade."},
-    {"start_word_index":262,"core_idea":"Multi-Head Attention repeats attention in lower-dimensional subspaces and concatenates the results.","takeaway":"Multiple heads capture different relationships at the same time.","engine":"remotion","engine_reason":"The scene is a clear multi-panel layout and repeated information mapping, not a single procedural equation.","layout":{"type":"three-column","notes":"Input Q/K/V at left, three coloured head panels center, concatenated output at right."},"card":{"title":"Attend from multiple views","purpose":"Explain why models use multiple attention heads.","preview":{"kicker":"MULTI-HEAD ATTENTION","heading":"Different heads, different relationships","body":"Lower-dimensional subspaces run in parallel, then concatenate.","items":["Head 1: syntax","Head 2: reference","Head 3: position"],"manim_description":""}},"visual_sequence":["Q/K/V streams split into three heads.","Each head highlights a different token relationship.","Head outputs align.","Outputs concatenate into one representation."],"sync_moments":["'multiple lower-dimensional subspaces' - panels split","'concatenating' - outputs merge","'different representation subspaces' - varied links hold"],"assets":[],"transition_in":"Fade.","transition_out":"Fade."},
-    {"start_word_index":303,"core_idea":"The N×N multiplication creates O(N^2) time and memory cost, motivating FlashAttention and KV-caching.","takeaway":"Longer context requires systems that reduce memory traffic or redundant computation.","engine":"mixed","engine_reason":"Manim shows quadratic growth while Remotion keeps the two infrastructure remedies readable as a comparison.","layout":{"type":"split-screen","left_width_percent":52,"right_width_percent":48,"notes":"Left N² curve and matrix growth; right two remedy cards for FlashAttention and KV-cache."},"card":{"title":"The cost of context","purpose":"Close with quadratic complexity and the engineering responses.","preview":{"kicker":"SYSTEMS VIEW","heading":"Context costs O(N²)","body":"FlashAttention optimizes memory traffic; KV-caching avoids recomputation.","items":["FlashAttention: smarter GPU reads/writes","KV-cache: store past K and V"],"manim_description":"A curve rises quadratically as N grows, while a matrix visibly expands beside the O(N²) label."}},"visual_sequence":["N×N matrix expands with sequence length.","O(N²) label locks in.","FlashAttention card highlights memory reads and writes.","KV-cache card stores prior K/V and removes repeated work.","Both remedies hold beside the final complexity curve."],"sync_moments":["'quadratic' - curve accelerates","'O(N^2)' - complexity label appears","'FlashAttention' - first remedy highlights","'KV-caching' - stored K/V icons appear"],"assets":[],"transition_in":"Fade.","transition_out":"Fade to black."}
+    {
+      "start_word_index": 0,
+      "core_idea": "Reframe: same cars and data, but now the target is a yes/no sale outcome, not a price.",
+      "takeaway": "The question has changed from how much to will it sell.",
+      "engine": "remotion",
+      "engine_reason": "Title-card framing and a callback to the prior video's cars need only layout and text.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "Title above a subline naming the new question."
+      },
+      "card": {
+        "title": "A different question",
+        "purpose": "Open the new video by contrasting it with the price-prediction video.",
+        "preview": {
+          "kicker": "SAME DATA, NEW QUESTION",
+          "heading": "Will it sell within 30 days?",
+          "body": "Same cars. Same data. A different question this time.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Title 'Same cars. Same data.' fades in centred.",
+        "Subline 'Different question.' settles beneath it.",
+        "Card holds, then the new question types in."
+      ],
+      "sync_moments": [
+        "'different question' - subline settles"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 36,
+      "core_idea": "The new target is binary: sold within 30 days or not, not a rupee amount.",
+      "takeaway": "A yes/no outcome is a fundamentally different kind of target than an amount.",
+      "engine": "remotion",
+      "engine_reason": "A two-item comparison of amount vs yes/no is a plain layout contrast.",
+      "layout": {
+        "type": "split-screen",
+        "left_width_percent": 50,
+        "right_width_percent": 50,
+        "notes": "Left: crossed-out rupee amount. Right: a lit YES/NO chip pair."
+      },
+      "card": {
+        "title": "An amount becomes a decision",
+        "purpose": "Contrast the old numeric target with the new binary target.",
+        "preview": {
+          "kicker": "THE TARGET CHANGES",
+          "heading": "Not an amount. A yes or no.",
+          "body": "That single change rebuilds the model from the ground up.",
+          "items": [
+            "Old target: sold for how much",
+            "New target: sold within 30 days?"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Old amount label appears, then gets struck through.",
+        "YES / NO chips fade in on the right.",
+        "'rebuilds the model' underlines beneath both."
+      ],
+      "sync_moments": [
+        "'yes or no' - chips appear",
+        "'rebuilds the model' - underline draws"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 56,
+      "core_idea": "Same four features feed the model; only the target column changes to a 1/0 sale flag.",
+      "takeaway": "The features are unchanged. Only what we are predicting has changed.",
+      "engine": "remotion",
+      "engine_reason": "Reuses the shared CarTable component with the target column relabelled; a table update is layout, not computation.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "CarTable with the four feature columns lit, target column swapped to a 1/0 flag."
+      },
+      "card": {
+        "title": "Same features, new target",
+        "purpose": "Show the four features unchanged and the target column redefined as 1 or 0.",
+        "preview": {
+          "kicker": "FOUR FEATURES, ONE NEW TARGET",
+          "heading": "Kilometres, age, brand, service history",
+          "body": "Only the target column changes: 1 if it sold within 30 days, 0 if it sat there.",
+          "items": [
+            "Kilometres driven",
+            "Age",
+            "Brand",
+            "Complete service history"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "CarTable feature columns fade in lit.",
+        "Target column header swaps from price to '1 / 0'.",
+        "Each row's target cell flips to its binary value."
+      ],
+      "sync_moments": [
+        "'only the target has changed' - column header swaps",
+        "'one if the car sold' - values flip to 1/0"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 87,
+      "core_idea": "The tempting shortcut: reuse linear regression, fit a line to the 1/0 data, and read the output as a probability.",
+      "takeaway": "Fitting a straight line to zeros and ones looks like the obvious reuse of what we already built.",
+      "engine": "manim",
+      "engine_reason": "A scatter of binary outcomes with a fitted line is a graph with a moving fit, which belongs to Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "Cars scattered along a kilometres axis at y=0 or y=1, with a straight line fitted through them."
+      },
+      "card": {
+        "title": "Reuse the straight line?",
+        "purpose": "Show the tempting but flawed idea of fitting a line to binary outcomes.",
+        "preview": {
+          "kicker": "THE TEMPTING MOVE",
+          "heading": "Fit a line to ones and zeros",
+          "body": "Read the line's output as the probability of a quick sale.",
+          "items": [],
+          "manim_description": "Dots sit at y=0 or y=1 across the kilometres axis; a straight line is fit through the cloud via Create."
+        }
+      },
+      "visual_sequence": [
+        "Dots appear at 0 and 1 along the kilometres axis.",
+        "A candidate straight line draws through the cloud.",
+        "The line holds, angled through the two bands of points."
+      ],
+      "sync_moments": [
+        "'fit a straight line' - line draws through the points"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 117,
+      "core_idea": "That reuse breaks in two ways: an obvious one and a subtler one that matters more.",
+      "takeaway": "There are two separate failures, and the second is the important one.",
+      "engine": "remotion",
+      "engine_reason": "A two-slot numbered teaser is a plain layout beat, not computation or notation.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "Two numbered slots, both empty, waiting to be filled by the next two scenes."
+      },
+      "card": {
+        "title": "Two ways it breaks",
+        "purpose": "Set up the obvious and subtler failure as two upcoming beats.",
+        "preview": {
+          "kicker": "WHY THE LINE FAILS",
+          "heading": "It breaks in two ways",
+          "body": "The first is obvious. The second is the one that matters.",
+          "items": [
+            "1. The obvious failure",
+            "2. The subtler failure"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Slot 1 fades in labelled 'obvious'.",
+        "Slot 2 fades in labelled 'subtler, matters more'."
+      ],
+      "sync_moments": [
+        "'two ways' - both slots appear",
+        "'the one that matters' - slot 2 emphasised"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 133,
+      "core_idea": "The obvious failure: a line has no ceiling or floor, so it predicts probabilities above 1 or below 0.",
+      "takeaway": "An unbounded line produces impossible probabilities like 1.4 or -0.3.",
+      "engine": "manim",
+      "engine_reason": "Showing the fitted line running past 0 and 1 on a probability axis is a graph with moving values.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "Line extends past y=1 and below y=0, with two example predictions marked."
+      },
+      "card": {
+        "title": "No ceiling, no floor",
+        "purpose": "Show the line predicting probabilities outside [0, 1].",
+        "preview": {
+          "kicker": "THE OBVIOUS FAILURE",
+          "heading": "A line has no ceiling and no floor",
+          "body": "A nearly new car predicts 1.4. A wreck predicts -0.3. Neither is a probability.",
+          "items": [],
+          "manim_description": "The fitted line extends beyond y=1 and y=0; dots mark predictions of 1.4 and -0.3 with dashed guides to the axis."
+        }
+      },
+      "visual_sequence": [
+        "Line extends past the top and bottom of the plot.",
+        "A dot marks the 1.4 prediction above the ceiling.",
+        "A second dot marks the -0.3 prediction below the floor."
+      ],
+      "sync_moments": [
+        "'one point four probability' - dot marks above ceiling",
+        "'minus zero point three' - dot marks below floor"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 183,
+      "core_idea": "Clipping the output at 0 and 1 seems to fix the range, but it flattens the function so there is no slope left to train on.",
+      "takeaway": "Clipping repairs the output but destroys the gradient the optimiser needs.",
+      "engine": "manim",
+      "engine_reason": "Showing the clipped, flattened regions of the line is a direct continuation of the same graph.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The line's overshoot is clipped flat at 0 and 1; the flat regions are highlighted as having zero slope."
+      },
+      "card": {
+        "title": "Clipping breaks the training",
+        "purpose": "Show that clipping fixes the range but flattens the slope the optimiser follows.",
+        "preview": {
+          "kicker": "A TEMPTING FIX",
+          "heading": "Clip it, and the slope disappears",
+          "body": "A flat function has no slope, and an optimiser that follows slopes has nothing to follow.",
+          "items": [],
+          "manim_description": "The overshooting ends of the line clip flat at y=0 and y=1; those flat segments are highlighted, then a slope indicator on them reads zero."
+        }
+      },
+      "visual_sequence": [
+        "Overshooting ends of the line bend flat at 0 and 1.",
+        "Flat regions highlight in warning colour.",
+        "A slope indicator on the flat region reads zero."
+      ],
+      "sync_moments": [
+        "'clip the output' - line bends flat",
+        "'no slope' - slope indicator reads zero"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 229,
+      "core_idea": "Wrapping the line in an S-shaped squash fixes the range, but the resulting cost surface stops being convex.",
+      "takeaway": "Squashing the line into range trades one problem for a worse one: a non-convex cost surface.",
+      "engine": "manim",
+      "engine_reason": "Comparing a bounded curve against its resulting cost surface is a mathematical relationship, not a layout.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "An S-shaped curve replaces the line; beside it, an abstract cost surface with dips forms."
+      },
+      "card": {
+        "title": "The subtler failure",
+        "purpose": "Show that squashing the line into range does not fix the optimisation.",
+        "preview": {
+          "kicker": "THE SUBTLER FAILURE",
+          "heading": "Squash it, and convexity breaks",
+          "body": "Wrap the line in an S-shaped function, minimise squared error as before.",
+          "items": [],
+          "manim_description": "The straight line morphs into an S-shaped curve inside the [0,1] band; squared-error minimisation is set up beside it."
+        }
+      },
+      "visual_sequence": [
+        "The straight line morphs into an S-curve, bounded in [0,1].",
+        "'squared error' label appears beneath it.",
+        "The range problem visibly disappears."
+      ],
+      "sync_moments": [
+        "'S shaped squashing function' - line morphs into S-curve",
+        "'range problem is gone' - bounds highlight"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 267,
+      "core_idea": "The cost surface is not convex: it grows local dips, and gradient descent can settle into one with no warning.",
+      "takeaway": "Non-convex cost surfaces let gradient descent get trapped in the wrong minimum, silently.",
+      "engine": "manim",
+      "engine_reason": "Visualising a bumpy cost surface and a descent path settling into a local dip is a procedural, moving diagram.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "A 2D cost curve with multiple dips; a marker rolls down and stops in a shallow, non-global dip."
+      },
+      "card": {
+        "title": "Trapped in a local dip",
+        "purpose": "Show gradient descent settling into a non-global minimum with no signal that it happened.",
+        "preview": {
+          "kicker": "NOT CONVEX",
+          "heading": "Local dips trap gradient descent",
+          "body": "It settles into one that is not the true minimum, with nothing to tell you it happened.",
+          "items": [],
+          "manim_description": "A bumpy cost curve appears with several dips; a marker descends and stops in a shallow local dip, distinct from the deeper global one."
+        }
+      },
+      "visual_sequence": [
+        "A bumpy cost curve with several dips appears.",
+        "A marker descends the nearest slope.",
+        "It settles into a shallow dip, not the deepest one."
+      ],
+      "sync_moments": [
+        "'not convex' - bumpy curve appears",
+        "'local dips' - marker settles into shallow dip"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 300,
+      "core_idea": "The real problem isn't boundedness itself, but that fixing it this way wrecks the optimisation; we want both to fall out naturally.",
+      "takeaway": "We need a construction where bounding and convexity both happen automatically.",
+      "engine": "remotion",
+      "engine_reason": "This is a spoken synthesis and restatement of the problem, a text beat with no notation or graph.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "A single reframing statement, building line by line."
+      },
+      "card": {
+        "title": "What we actually need",
+        "purpose": "Reframe the goal: bounding and convexity should both fall out on their own.",
+        "preview": {
+          "kicker": "THE REAL PROBLEM",
+          "heading": "The repair wrecks the optimisation",
+          "body": "We want a construction where the bounding and the convexity both fall out on their own.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "First line fades in: bounded probabilities aren't the real issue.",
+        "Second line settles beneath: the repair breaks training.",
+        "Final line emphasised: change what the linear part predicts."
+      ],
+      "sync_moments": [
+        "'fall out on their own' - final line emphasised"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 346,
+      "core_idea": "The real issue is a range mismatch: probability lives in [0,1], a line spans all real numbers, so they cannot be set equal directly.",
+      "takeaway": "A bounded probability and an unbounded line are simply the wrong shapes to equate.",
+      "engine": "manim",
+      "engine_reason": "Comparing a bounded interval against the full real number line is a coordinate-system idea best shown as a number line diagram.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "Two number lines stacked: a short [0,1] segment above a full real line stretching off both edges."
+      },
+      "card": {
+        "title": "A mismatch of ranges",
+        "purpose": "Show visually that a bounded probability and an unbounded line cannot be equated.",
+        "preview": {
+          "kicker": "THE REFRAME",
+          "heading": "Two different ranges",
+          "body": "A probability is trapped between zero and one. A line runs across every real number.",
+          "items": [],
+          "manim_description": "A [0,1] segment is drawn above a full real number line that extends past both edges of frame; an equals sign between them is crossed out."
+        }
+      },
+      "visual_sequence": [
+        "The [0,1] segment draws in first.",
+        "The full real line draws beneath it, running off-screen both ways.",
+        "An equals sign between them appears, then crosses out."
+      ],
+      "sync_moments": [
+        "'trapped between zero and one' - short segment highlights",
+        "'every real number there is' - long line extends off-frame"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 386,
+      "core_idea": "Rather than compress the line, stretch the probability outward until its range can meet the line's, in two steps.",
+      "takeaway": "The fix is to stretch probability's range to match the line's, not shrink the line's range to match probability's.",
+      "engine": "remotion",
+      "engine_reason": "A two-step teaser naming 'odds' and 'log' is a layout beat introducing the next two scenes.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "Two numbered slots, 'odds' and 'log', both waiting to be filled."
+      },
+      "card": {
+        "title": "Stretch the probability out",
+        "purpose": "Introduce the two-step plan: odds, then log odds.",
+        "preview": {
+          "kicker": "TWO STEPS",
+          "heading": "Meet the line halfway",
+          "body": "Rather than crushing the line down, stretch the probability out until it can meet the line.",
+          "items": [
+            "Step 1: odds",
+            "Step 2: logarithm"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Slot 1 fades in labelled 'odds'.",
+        "Slot 2 fades in labelled 'logarithm'."
+      ],
+      "sync_moments": [
+        "'two steps' - both slots appear"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 410,
+      "core_idea": "Step one, odds: the ratio of the probability it sells to the probability it doesn't; worked example gives odds of four.",
+      "takeaway": "Odds turn a probability into a ratio, worked out with a concrete example.",
+      "engine": "manim",
+      "engine_reason": "Defining odds as a ratio and working a numeric example is an equation with substituted values.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The odds formula appears, then a worked numeric substitution below it."
+      },
+      "card": {
+        "title": "Step one: odds",
+        "purpose": "Define odds and work a concrete probability-to-odds example.",
+        "preview": {
+          "kicker": "STEP ONE",
+          "heading": "Odds = p / (1 − p)",
+          "body": "If the chance of selling is 0.8, the odds are four to one on.",
+          "items": [],
+          "manim_description": "odds = p / (1-p) appears; 0.8 / 0.2 substitutes in below it and resolves to 4."
+        }
+      },
+      "visual_sequence": [
+        "Odds formula p/(1-p) writes in.",
+        "0.8 and 0.2 substitute into the formula.",
+        "Result resolves to 4."
+      ],
+      "sync_moments": [
+        "'the odds are four' - result resolves to 4"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 447,
+      "core_idea": "As probability approaches 1 the odds run to infinity, so the ceiling is gone, but odds still cannot fall below zero.",
+      "takeaway": "Odds remove the ceiling on probability but keep a floor at zero.",
+      "engine": "manim",
+      "engine_reason": "Animating an axis where odds run off toward infinity is a graph with moving values.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "An odds axis starting at 0, with a marker sliding right toward infinity as probability approaches 1."
+      },
+      "card": {
+        "title": "The ceiling is gone",
+        "purpose": "Show odds escaping to infinity as probability approaches 1, while zero remains a floor.",
+        "preview": {
+          "kicker": "WATCH THE RANGE",
+          "heading": "Odds run to infinity",
+          "body": "But odds still cannot go below zero.",
+          "items": [],
+          "manim_description": "An odds number line starting at 0 stretches rightward; a marker slides toward infinity as the paired probability value climbs toward 1."
+        }
+      },
+      "visual_sequence": [
+        "A marker on the odds axis slides right as probability climbs.",
+        "The marker approaches infinity off the right edge.",
+        "The zero floor on the left stays marked and fixed."
+      ],
+      "sync_moments": [
+        "'run off to infinity' - marker slides to the edge",
+        "'still cannot go below zero' - floor mark holds"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 477,
+      "core_idea": "Step two, take the logarithm: log odds runs from negative infinity to positive infinity, so the floor is gone too.",
+      "takeaway": "The logarithm of odds removes the remaining floor, giving an unbounded range in both directions.",
+      "engine": "manim",
+      "engine_reason": "Showing the log-odds transform stretching the axis to both infinities is a graph with moving values.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The odds axis (0 to infinity) morphs into a log-odds axis running from minus infinity to plus infinity."
+      },
+      "card": {
+        "title": "Step two: the logarithm",
+        "purpose": "Show log odds extending the range to both infinities.",
+        "preview": {
+          "kicker": "STEP TWO",
+          "heading": "log(odds) removes the floor",
+          "body": "Log odds runs from minus infinity all the way to plus infinity.",
+          "items": [],
+          "manim_description": "The odds axis (0 to infinity) stretches and remaps into a log-odds axis spanning both negative and positive infinity."
+        }
+      },
+      "visual_sequence": [
+        "The odds axis begins to stretch under a log transform.",
+        "Negative values appear on the left as the axis remaps.",
+        "The axis now runs off both edges, labelled minus and plus infinity."
+      ],
+      "sync_moments": [
+        "'large negative number' - left side extends",
+        "'floor is gone too' - both ends reach infinity"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 526,
+      "core_idea": "Now the ranges finally match, so the model can be written honestly: log-odds equals the linear part.",
+      "takeaway": "With both ranges unbounded, the linear part can finally equal the log odds directly.",
+      "engine": "manim",
+      "engine_reason": "Writing the equation log(p/(1-p)) = beta transpose x is notation, which is always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The finished equation assembles centred in frame, term by term."
+      },
+      "card": {
+        "title": "The ranges match",
+        "purpose": "Present the logistic regression equation now that both sides share a range.",
+        "preview": {
+          "kicker": "THE MODEL",
+          "heading": "log(p / (1 − p)) = βᵀx",
+          "body": "Now the ranges finally match, and we can write the model honestly.",
+          "items": [],
+          "manim_description": "log(p/(1-p)) writes in on the left, an equals sign appears, then β transpose x completes on the right."
+        }
+      },
+      "visual_sequence": [
+        "log(p/(1-p)) writes in on the left.",
+        "Equals sign appears.",
+        "β transpose x completes the equation on the right."
+      ],
+      "sync_moments": [
+        "'write the model honestly' - equation completes"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 549,
+      "core_idea": "This is logistic regression: a line fitted to log odds, not probability; the transform is called the logit.",
+      "takeaway": "The logit is the name for the transform connecting the linear part to the probability.",
+      "engine": "remotion",
+      "engine_reason": "Naming and defining the logit is a spoken definition beat with the equation already established; no new notation is introduced.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "Kicker 'the logit' beneath the standing equation label, with a one-line definition."
+      },
+      "card": {
+        "title": "That's logistic regression",
+        "purpose": "Name the model and its defining transform, the logit.",
+        "preview": {
+          "kicker": "NAME IT",
+          "heading": "The logit connects the two",
+          "body": "It is a line fitted to the log odds of a probability, not to the probability itself.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "'Logistic regression' label fades in.",
+        "'the logit' kicker appears beneath it.",
+        "One-line definition settles: connects the linear part to the prediction."
+      ],
+      "sync_moments": [
+        "'that has a name, the logit' - kicker appears"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 595,
+      "core_idea": "That defining sentence is called out as the single most useful thing for interpreting the model later.",
+      "takeaway": "The logit-to-probability relationship is the key to interpreting the model later on.",
+      "engine": "remotion",
+      "engine_reason": "A one-line callout emphasising a sentence already said is a plain text beat.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "The defining sentence re-appears, underlined, alone in frame."
+      },
+      "card": {
+        "title": "Remember this",
+        "purpose": "Flag the logit sentence as essential for later interpretation.",
+        "preview": {
+          "kicker": "HOLD ONTO THIS",
+          "heading": "The most useful sentence here",
+          "body": "It is what connects the linear part to the thing we are predicting.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "The sentence re-appears centred.",
+        "An underline draws beneath it and holds."
+      ],
+      "sync_moments": [
+        "'most useful thing here' - underline draws"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 610,
+      "core_idea": "To get an actual probability back, invert the logit: call the linear part z.",
+      "takeaway": "Getting probability back means inverting the logit equation, naming the linear part z.",
+      "engine": "manim",
+      "engine_reason": "Introducing notation (naming the linear part z) to set up an inversion is equation work, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The standing equation relabels its right side as z."
+      },
+      "card": {
+        "title": "Invert it",
+        "purpose": "Name the linear part z to set up solving for p.",
+        "preview": {
+          "kicker": "GET P BACK",
+          "heading": "Call the linear part z",
+          "body": "We want an actual probability back out, so invert it.",
+          "items": [],
+          "manim_description": "β transpose x on the right of the equation relabels to z."
+        }
+      },
+      "visual_sequence": [
+        "βᵀx on the right relabels to z."
+      ],
+      "sync_moments": [
+        "'call the linear part z' - relabel completes"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 627,
+      "core_idea": "Starting from log(p/(1-p)) = z, exponentiate both sides to get p/(1-p) = e^z.",
+      "takeaway": "Exponentiating both sides clears the logarithm, leaving a ratio equal to e^z.",
+      "engine": "manim",
+      "engine_reason": "Live algebraic manipulation of an equation is exactly what Manim's equation transforms are for.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The equation transforms step by step: log form exponentiates into ratio form."
+      },
+      "card": {
+        "title": "Exponentiate both sides",
+        "purpose": "Clear the logarithm to reach p/(1-p) = e^z.",
+        "preview": {
+          "kicker": "SOLVE FOR P",
+          "heading": "log(p/(1−p)) = z → p/(1−p) = eᶻ",
+          "body": "",
+          "items": [],
+          "manim_description": "log(p/(1-p)) = z transforms into p/(1-p) = e^z via TransformMatchingTex."
+        }
+      },
+      "visual_sequence": [
+        "log(p/(1-p)) = z stands in frame.",
+        "The equation transforms into p/(1-p) = eᶻ."
+      ],
+      "sync_moments": [
+        "'exponentiate both sides' - equation transforms"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 649,
+      "core_idea": "Multiply across and gather the p terms: p times (1 + e^z) = e^z, then divide through by e^z.",
+      "takeaway": "Clearing the fraction and gathering p terms sets up the final division step.",
+      "engine": "manim",
+      "engine_reason": "Continued live algebra solving for p is equation manipulation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The equation continues transforming: multiply across, gather p terms, divide."
+      },
+      "card": {
+        "title": "Solve for p",
+        "purpose": "Continue the algebra: gather p terms and divide by e^z.",
+        "preview": {
+          "kicker": "SOLVE FOR P",
+          "heading": "p(1 + eᶻ) = eᶻ",
+          "body": "",
+          "items": [],
+          "manim_description": "p/(1-p) = e^z transforms step by step into p(1+e^z) = e^z, then divides through by e^z."
+        }
+      },
+      "visual_sequence": [
+        "p/(1-p) = eᶻ multiplies across.",
+        "p terms gather on one side: p(1+eᶻ) = eᶻ.",
+        "Both sides divide by eᶻ."
+      ],
+      "sync_moments": [
+        "'gather the p terms' - equation regroups",
+        "'divide top and bottom' - division applies"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 694,
+      "core_idea": "The algebra resolves to p = 1 / (1 + e^-z): the sigmoid function.",
+      "takeaway": "The sigmoid function is simply what falls out of inverting the logit, not a curve chosen by eye.",
+      "engine": "manim",
+      "engine_reason": "The final formula reveal is notation and belongs in Manim, matching the derivation that preceded it.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The equation resolves and settles into its final, named form, centred and larger."
+      },
+      "card": {
+        "title": "The sigmoid function",
+        "purpose": "Reveal the resolved formula and name it.",
+        "preview": {
+          "kicker": "THE RESULT",
+          "heading": "p = 1 / (1 + e⁻ᶻ)",
+          "body": "The sigmoid function.",
+          "items": [],
+          "manim_description": "The equation resolves to p = 1/(1+e^-z), scales up, and the label 'the sigmoid function' appears beneath it."
+        }
+      },
+      "visual_sequence": [
+        "Equation resolves to p = 1/(1+e⁻ᶻ).",
+        "It scales up slightly and centres.",
+        "Label 'the sigmoid function' fades in beneath."
+      ],
+      "sync_moments": [
+        "'the sigmoid function' - label appears"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 711,
+      "core_idea": "The sigmoid wasn't chosen by eye; it's what appeared from insisting log odds be linear and running the algebra backwards.",
+      "takeaway": "The sigmoid is the inverse of the logit, an inevitable consequence, not a guess.",
+      "engine": "mixed",
+      "engine_reason": "The sigmoid curve must stay visible on screen while the insight text explains why it's inevitable rather than chosen; showing the insight before or after the curve would strand the claim without its evidence.",
+      "layout": {
+        "type": "split-screen",
+        "left_width_percent": 40,
+        "right_width_percent": 60,
+        "notes": "Left: insight text. Right: the sigmoid curve drawing on, primary side."
+      },
+      "card": {
+        "title": "Not chosen. Derived.",
+        "purpose": "Explain that the sigmoid is the inverse of the logit, not an arbitrary curve.",
+        "preview": {
+          "kicker": "NOTICE WHAT HAPPENED",
+          "heading": "We never went hunting for an S curve",
+          "body": "We insisted log odds be linear, ran the algebra backwards, and the sigmoid is simply what appeared.",
+          "items": [
+            "It is the inverse of the logit",
+            "Nothing more mysterious than that"
+          ],
+          "manim_description": "An S-shaped sigmoid curve draws on an axis on the right side of frame."
+        }
+      },
+      "visual_sequence": [
+        "Left column text reveals the insight line by line.",
+        "Right side: the sigmoid curve draws on with Create.",
+        "Curve holds beside the finished text."
+      ],
+      "sync_moments": [
+        "'never went hunting' - text reveals",
+        "'simply what appeared' - curve finishes drawing"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 764,
+      "core_idea": "Checking the ends: at z=0, p is 0.5; as z grows large positive or negative, p approaches 1 or 0, bounded by construction.",
+      "takeaway": "The sigmoid is bounded at every extreme by construction, with no clipping needed.",
+      "engine": "manim",
+      "engine_reason": "Marking limit values on the sigmoid curve as z varies is a graph with moving values.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The sigmoid curve with three marked points: z=0 at p=0.5, and both tails approaching 0 and 1."
+      },
+      "card": {
+        "title": "Check the ends",
+        "purpose": "Confirm the sigmoid's bounded behaviour at its limits.",
+        "preview": {
+          "kicker": "CHECK THE ENDS",
+          "heading": "Bounded by construction",
+          "body": "At z = 0, p is one half. Far positive it approaches one. Far negative it approaches zero.",
+          "items": [],
+          "manim_description": "A dot at z=0 marks p=0.5 on the sigmoid; the curve's tails are traced toward p=1 and p=0 with dashed guides."
+        }
+      },
+      "visual_sequence": [
+        "A dot marks z=0 at p=0.5 on the curve.",
+        "The right tail traces toward p=1.",
+        "The left tail traces toward p=0."
+      ],
+      "sync_moments": [
+        "'p is one half' - dot marks z=0",
+        "'approaches one' / 'approaches zero' - tails trace out"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 796,
+      "core_idea": "Recall that linear regression's squared error was really maximum likelihood under bell-curve noise; here the outcome is a biased coin flip instead.",
+      "takeaway": "The same maximum-likelihood principle applies, but the right distribution now is a coin flip, not a bell curve.",
+      "engine": "remotion",
+      "engine_reason": "This is a spoken callback comparing two named principles, a text beat rather than new notation or a graph.",
+      "layout": {
+        "type": "split-screen",
+        "left_width_percent": 50,
+        "right_width_percent": 50,
+        "notes": "Left: 'bell curve noise' callback. Right: 'biased coin flip' as the new case."
+      },
+      "card": {
+        "title": "The same principle, a new distribution",
+        "purpose": "Bridge from squared-error-as-MLE to the Bernoulli case.",
+        "preview": {
+          "kicker": "HOW DO WE FIT IT?",
+          "heading": "Maximum likelihood, right distribution",
+          "body": "For linear regression it was bell curve noise. Here it is a biased coin flip.",
+          "items": [
+            "Linear regression: bell curve noise",
+            "Logistic regression: biased coin flip"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Left card 'bell curve noise' fades in, recalling linear regression.",
+        "Right card 'biased coin flip' fades in beside it.",
+        "Both hold side by side."
+      ],
+      "sync_moments": [
+        "'assuming bell curve noise' - left card settles",
+        "'biased coin flip' - right card settles"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 850,
+      "core_idea": "For a single car, the model's chance of selling is y-hat, and the chance of not selling is one minus y-hat.",
+      "takeaway": "The predicted probability and its complement give the two possible outcomes for one car.",
+      "engine": "manim",
+      "engine_reason": "Writing the probability and its complement as notation is equation work, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "Two small equations stack: p(sell)=y-hat, p(not sell)=1-y-hat."
+      },
+      "card": {
+        "title": "One car, two outcomes",
+        "purpose": "State the probability of selling and not selling for a single car.",
+        "preview": {
+          "kicker": "ONE CAR",
+          "heading": "ŷ and 1 − ŷ",
+          "body": "",
+          "items": [],
+          "manim_description": "P(sell) = ŷ writes in, then P(not sell) = 1 − ŷ writes in beneath it."
+        }
+      },
+      "visual_sequence": [
+        "P(sell) = ŷ writes in.",
+        "P(not sell) = 1 − ŷ writes in beneath it."
+      ],
+      "sync_moments": [
+        "'chance of selling is y hat' - first equation writes in",
+        "'chance of not selling' - second equation writes in"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 888,
+      "core_idea": "Both cases combine into one expression using the outcome itself as an exponent: y-hat^y times (1-y-hat)^(1-y).",
+      "takeaway": "One formula captures both outcomes at once by using y as an exponent.",
+      "engine": "manim",
+      "engine_reason": "Assembling and explaining a compact exponent-based formula is notation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The combined formula assembles, then each case (y=1, y=0) highlights in turn to show it reduces correctly."
+      },
+      "card": {
+        "title": "One formula, two cases",
+        "purpose": "Show the combined likelihood expression and confirm it reduces correctly for y=1 and y=0.",
+        "preview": {
+          "kicker": "ONE EXPRESSION",
+          "heading": "ŷʸ (1 − ŷ)¹⁻ʸ",
+          "body": "If y is one, you are left with ŷ. If y is zero, you are left with 1 − ŷ.",
+          "items": [],
+          "manim_description": "ŷ^y (1-ŷ)^(1-y) assembles; substituting y=1 highlights the first factor reducing to ŷ, and y=0 highlights the second factor reducing to 1-ŷ."
+        }
+      },
+      "visual_sequence": [
+        "The combined formula assembles centred.",
+        "y=1 substitutes in, reducing to ŷ.",
+        "y=0 substitutes in, reducing to 1 − ŷ."
+      ],
+      "sync_moments": [
+        "'using the outcome itself as an exponent' - formula assembles",
+        "'left with y hat' - y=1 case highlights",
+        "'first factor becomes one' - y=0 case highlights"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 934,
+      "core_idea": "Multiplying across the dataset gives the likelihood; taking logs turns the product into a sum, and flipping the sign gives binary cross entropy.",
+      "takeaway": "Log-likelihood, summed and sign-flipped, becomes the cross-entropy loss to minimise.",
+      "engine": "manim",
+      "engine_reason": "Deriving the loss formula through log and sign transforms is live equation manipulation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The single-car formula multiplies across a dataset, takes a log, then flips sign into the final loss."
+      },
+      "card": {
+        "title": "From likelihood to loss",
+        "purpose": "Derive the cross-entropy loss from the dataset likelihood.",
+        "preview": {
+          "kicker": "THE LOSS",
+          "heading": "−mean[y·log ŷ + (1−y)·log(1−ŷ)]",
+          "body": "Take logarithms so the product becomes a sum. Flip the sign because minimising is more convenient.",
+          "items": [],
+          "manim_description": "The per-car formula multiplies into a product across the dataset, a log converts it to a sum, and a negative sign flips it into the final loss expression."
+        }
+      },
+      "visual_sequence": [
+        "The per-car formula multiplies across many copies.",
+        "A log operator wraps the product, turning it into a sum.",
+        "A negative sign flips it into the final loss."
+      ],
+      "sync_moments": [
+        "'take logarithms' - log wraps the product",
+        "'flip the sign' - negative sign applies"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 994,
+      "core_idea": "This loss goes by three names: binary cross entropy, log loss, and negative log likelihood.",
+      "takeaway": "Binary cross entropy, log loss, and negative log likelihood are three names for the same object.",
+      "engine": "remotion",
+      "engine_reason": "Naming three synonyms for an already-derived formula is a plain text/label beat.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "Three name labels appear in sequence beneath the standing loss formula."
+      },
+      "card": {
+        "title": "Three names, one object",
+        "purpose": "List the three common names for the same loss function.",
+        "preview": {
+          "kicker": "SAME OBJECT",
+          "heading": "Three names for one loss",
+          "body": "Binary cross entropy. Log loss. Negative log likelihood.",
+          "items": [
+            "Binary cross entropy",
+            "Log loss",
+            "Negative log likelihood"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "'Binary cross entropy' fades in.",
+        "'Log loss' fades in beside it.",
+        "'Negative log likelihood' fades in, completing the row."
+      ],
+      "sync_moments": [
+        "'binary cross entropy' - first label appears",
+        "'log loss' - second label appears",
+        "'negative log likelihood' - third label appears"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1012,
+      "core_idea": "The loss barely penalises a confident correct prediction, but a confident wrong prediction runs the penalty toward infinity.",
+      "takeaway": "Confident wrong predictions are punished severely; confident right ones barely at all.",
+      "engine": "manim",
+      "engine_reason": "Plotting the loss value against predicted probability for both outcomes is a graph with moving values.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The log-loss curve for y=1 shown, with two marked points: predicting 0.99 (tiny penalty) and 0.01 (huge penalty)."
+      },
+      "card": {
+        "title": "Confidence must be honest",
+        "purpose": "Show how the loss punishes confident, wrong predictions.",
+        "preview": {
+          "kicker": "HOW IT BEHAVES",
+          "heading": "Confident and wrong costs the most",
+          "body": "Predict 0.99 correctly and the penalty is almost nothing. Predict 0.01 and it is about −4.6.",
+          "items": [],
+          "manim_description": "The -log(ŷ) curve draws for y=1; a dot at ŷ=0.99 marks a near-zero penalty, a dot at ŷ=0.01 marks a penalty near 4.6 climbing steeply."
+        }
+      },
+      "visual_sequence": [
+        "The −log(ŷ) curve draws for y=1.",
+        "A dot at 0.99 marks a near-zero penalty.",
+        "A dot at 0.01 marks a steep penalty near 4.6."
+      ],
+      "sync_moments": [
+        "'almost zero' - dot at 0.99 marks tiny penalty",
+        "'minus four point six' - dot at 0.01 marks steep penalty"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1073,
+      "core_idea": "The loss doesn't just want correctness; it wants confidence to be honest.",
+      "takeaway": "The loss rewards honest confidence, not just being right.",
+      "engine": "remotion",
+      "engine_reason": "A one-line synthesis statement following the curve just shown is a plain text beat.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "A single emphasised line, alone in frame."
+      },
+      "card": {
+        "title": "Honesty over correctness",
+        "purpose": "State the loss's real demand: honest confidence.",
+        "preview": {
+          "kicker": "THE POINT",
+          "heading": "It wants your confidence to be honest",
+          "body": "Not merely that you are right.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "The line fades in centred and holds."
+      ],
+      "sync_moments": [
+        "'honest' - line lands"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1091,
+      "core_idea": "Critically, this loss is convex: one minimum, the global one, which gradient descent will reliably find.",
+      "takeaway": "Cross entropy's convexity guarantees gradient descent finds the true global minimum.",
+      "engine": "manim",
+      "engine_reason": "Contrasting a convex bowl against the earlier bumpy surface is a graph comparison, best animated in Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "A single smooth convex bowl, contrasted against a faded echo of the earlier bumpy surface."
+      },
+      "card": {
+        "title": "One minimum, the true one",
+        "purpose": "Show the convexity of cross entropy, unlike squared error on a squashed line.",
+        "preview": {
+          "kicker": "CONVEX",
+          "heading": "One minimum, and it's the global one",
+          "body": "Gradient descent will find it. That is exactly what we could not get from squared error.",
+          "items": [],
+          "manim_description": "A smooth convex bowl curve draws in; a descent marker rolls straight down to its single minimum, beside a faded bumpy curve for contrast."
+        }
+      },
+      "visual_sequence": [
+        "A smooth convex bowl draws in.",
+        "A marker descends straight to the single minimum.",
+        "The earlier bumpy surface fades in faintly behind it, for contrast."
+      ],
+      "sync_moments": [
+        "'this loss is convex' - bowl draws in",
+        "'gradient descent will find it' - marker settles at minimum"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1136,
+      "core_idea": "Differentiating looks hard until one identity appears: the sigmoid's derivative equals the sigmoid times one minus itself.",
+      "takeaway": "The sigmoid's derivative is expressible in terms of the sigmoid itself, an identity that simplifies everything.",
+      "engine": "manim",
+      "engine_reason": "Stating and deriving a calculus identity is notation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The identity sigmoid'(z) = sigmoid(z)(1-sigmoid(z)) assembles centred."
+      },
+      "card": {
+        "title": "The key identity",
+        "purpose": "Reveal the sigmoid derivative identity that simplifies the gradient.",
+        "preview": {
+          "kicker": "ONE IDENTITY",
+          "heading": "σ′(z) = σ(z)(1 − σ(z))",
+          "body": "It is expressible in terms of itself.",
+          "items": [],
+          "manim_description": "σ'(z) writes in, then transforms to equal σ(z)(1-σ(z))."
+        }
+      },
+      "visual_sequence": [
+        "σ′(z) writes in on the left.",
+        "It resolves to σ(z)(1 − σ(z)) on the right."
+      ],
+      "sync_moments": [
+        "'expressible in terms of itself' - identity completes"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1165,
+      "core_idea": "Running the identity through the chain rule cancels the denominators from the log terms, leaving the gradient as (y-hat minus y) times x.",
+      "takeaway": "The chain rule collapses everything down to a remarkably simple gradient: the error times the input.",
+      "engine": "manim",
+      "engine_reason": "Deriving the final gradient formula via chain-rule cancellation is live equation manipulation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "A chain-rule expression with denominators visibly cancelling, resolving to (ŷ − y)x."
+      },
+      "card": {
+        "title": "Everything cancels",
+        "purpose": "Show the chain rule cancellation that yields the final gradient.",
+        "preview": {
+          "kicker": "THE GRADIENT",
+          "heading": "∇ = (ŷ − y)x",
+          "body": "Nearly everything disappears, and what survives is the error, times the input.",
+          "items": [],
+          "manim_description": "A chain-rule expression with sigmoid derivative and log-term denominators visibly cancels term by term, resolving to (ŷ-y)x."
+        }
+      },
+      "visual_sequence": [
+        "The full chain-rule expression assembles.",
+        "Matching numerator and denominator terms fade and cancel.",
+        "What remains resolves to (ŷ − y)x."
+      ],
+      "sync_moments": [
+        "'cancels against the denominators' - terms cancel",
+        "'gradient equals y hat minus y, times x' - final form resolves"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1200,
+      "core_idea": "The gradient is the error times the input, exactly the same structure as linear regression's gradient.",
+      "takeaway": "Despite a different model and loss, the gradient has the identical shape as linear regression's.",
+      "engine": "manim",
+      "engine_reason": "Placing the two gradient formulas side by side for direct comparison is notation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "The logistic gradient (ŷ-y)x settles beside the recalled linear regression gradient, matching term for term."
+      },
+      "card": {
+        "title": "The same structure underneath",
+        "purpose": "Compare the logistic regression gradient to the linear regression gradient.",
+        "preview": {
+          "kicker": "NOT A COINCIDENCE",
+          "heading": "Same update rule, different model",
+          "body": "Different model, different loss, same structure underneath.",
+          "items": [],
+          "manim_description": "(ŷ-y)x for logistic regression settles on one side; the linear regression gradient (ŷ-y)x recalled from the earlier video settles beside it, terms aligning."
+        }
+      },
+      "visual_sequence": [
+        "The logistic gradient (ŷ − y)x settles on the left.",
+        "The linear regression gradient recalls and settles on the right.",
+        "Matching terms in both align and highlight together."
+      ],
+      "sync_moments": [
+        "'precisely the gradient we had for linear regression' - both formulas align"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1246,
+      "core_idea": "Two practical things matter: first, the boundary, which is flat where z equals zero, so logistic regression only ever draws a straight boundary.",
+      "takeaway": "The decision boundary is always a straight line, because the sigmoid bends the output, not the boundary.",
+      "engine": "manim",
+      "engine_reason": "Showing the flat z=0 surface as a straight boundary in feature space is a coordinate-system diagram.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "A 2D feature space with a straight decision boundary line where z=0, dots coloured by class on either side."
+      },
+      "card": {
+        "title": "First: the boundary",
+        "purpose": "Show that the model's decision boundary is always a straight line.",
+        "preview": {
+          "kicker": "TWO THINGS THAT MATTER",
+          "heading": "The boundary is always straight",
+          "body": "The model outputs exactly one half when z equals zero. The sigmoid bends the output, never the boundary.",
+          "items": [],
+          "manim_description": "A straight line marks where z=0 across a 2D feature plane; dots on either side are coloured by predicted class."
+        }
+      },
+      "visual_sequence": [
+        "A 2D feature plane appears with scattered, coloured dots.",
+        "A straight line draws where z equals zero.",
+        "Dots on either side confirm the class split."
+      ],
+      "sync_moments": [
+        "'flat surface through the feature space' - line draws",
+        "'straight boundary' - dots settle either side"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1289,
+      "core_idea": "This means some patterns can't be expressed: heavy mileage matters far more on an old car than a new one, an interaction the model can't capture.",
+      "takeaway": "Mileage's importance depends on the car's age, an interaction a straight boundary cannot express.",
+      "engine": "remotion",
+      "engine_reason": "Comparing the mileage effect on a young car versus an old car is a two-item conceptual comparison, not notation or a moving graph.",
+      "layout": {
+        "type": "split-screen",
+        "left_width_percent": 50,
+        "right_width_percent": 50,
+        "notes": "Left: a two-year-old car, mileage nearly irrelevant. Right: a twelve-year-old car, mileage devastating."
+      },
+      "card": {
+        "title": "A pattern it can't see",
+        "purpose": "Show the mileage-age interaction as an example of what logistic regression can't express.",
+        "preview": {
+          "kicker": "A PATTERN IT MISSES",
+          "heading": "Mileage depends on age",
+          "body": "Nearly irrelevant on a two year old car. Devastating on a twelve year old one.",
+          "items": [
+            "2 years old: mileage barely matters",
+            "12 years old: mileage is devastating"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Left card: 2-year-old car, mileage chip dimmed.",
+        "Right card: 12-year-old car, mileage chip lit in warning tone.",
+        "'That is an interaction' underlines beneath both."
+      ],
+      "sync_moments": [
+        "'nearly irrelevant on a two year old car' - left card settles",
+        "'devastating on a twelve year old one' - right card settles"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1320,
+      "core_idea": "Logistic regression can weigh mileage and age separately, but cannot express that one depends on the other without a hand-built combined feature.",
+      "takeaway": "The model weighs features independently and cannot learn that one feature's effect depends on another.",
+      "engine": "remotion",
+      "engine_reason": "Explaining the limitation and the manual workaround is a spoken conceptual point, not notation or a live graph.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "Mileage and age chips shown as separately weighted, with a crossed-out combined chip beside them."
+      },
+      "card": {
+        "title": "It can't combine them",
+        "purpose": "Explain that the interaction must be hand-built as a combined feature.",
+        "preview": {
+          "kicker": "THE LIMITATION",
+          "heading": "It can weigh each, not their interaction",
+          "body": "You would have to construct that combined feature by hand and feed it in yourself.",
+          "items": [
+            "Mileage: weighed alone",
+            "Age: weighed alone",
+            "Mileage × age: not automatic"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "Mileage and age chips appear, each independently weighted.",
+        "A combined 'mileage × age' chip appears greyed out.",
+        "The greyed chip gains a 'construct by hand' label."
+      ],
+      "sync_moments": [
+        "'cannot say that one depends on the other' - combined chip greys out",
+        "'construct that combined feature by hand' - hand-built label appears"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1366,
+      "core_idea": "Hold onto that limitation, because it's exactly where decision trees begin to matter.",
+      "takeaway": "This exact limitation is the opening for the next model: decision trees.",
+      "engine": "remotion",
+      "engine_reason": "A short forward-looking bridge line is a plain text beat.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "A single held line, bridging to the next topic."
+      },
+      "card": {
+        "title": "Hold onto that",
+        "purpose": "Bridge the interaction limitation forward to decision trees.",
+        "preview": {
+          "kicker": "REMEMBER THIS",
+          "heading": "Where decision trees start",
+          "body": "Hold onto that limitation.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "The line fades in centred and holds."
+      ],
+      "sync_moments": [
+        "'exactly where decision trees start' - line lands"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1378,
+      "core_idea": "Second, interpretation: because the model lives in log-odds space, each coefficient is a change in log odds per unit of a feature.",
+      "takeaway": "Every coefficient in the model has a direct meaning: a change in log odds per unit of the feature.",
+      "engine": "manim",
+      "engine_reason": "Defining what a coefficient represents in log-odds space is notation, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "A single feature's coefficient term highlighted within the standing equation, labelled as a log-odds change."
+      },
+      "card": {
+        "title": "Second: interpretation",
+        "purpose": "Define what a coefficient means in log-odds space.",
+        "preview": {
+          "kicker": "TWO THINGS THAT MATTER",
+          "heading": "Each coefficient is a log-odds change",
+          "body": "A change in log odds per unit of that feature.",
+          "items": [],
+          "manim_description": "One coefficient in βᵀx highlights, with a label reading 'change in log odds per unit'."
+        }
+      },
+      "visual_sequence": [
+        "The equation βᵀx settles centred.",
+        "One coefficient term highlights.",
+        "A label reads 'change in log odds per unit of the feature'."
+      ],
+      "sync_moments": [
+        "'each coefficient is a change in log odds' - term highlights"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1409,
+      "core_idea": "Worked example: exponentiating a coefficient of 0.7 gives an odds ratio of about two.",
+      "takeaway": "Exponentiating a log-odds coefficient converts it into a plain odds ratio you can quote.",
+      "engine": "manim",
+      "engine_reason": "Computing e^0.7 as a numeric substitution into the odds-ratio formula is equation work, always Manim.",
+      "layout": {
+        "type": "full-frame-manim",
+        "notes": "e^0.7 substitutes into an odds-ratio expression and resolves to approximately 2."
+      },
+      "card": {
+        "title": "Exponentiate the coefficient",
+        "purpose": "Work the concrete example converting a coefficient to an odds ratio.",
+        "preview": {
+          "kicker": "WORKED EXAMPLE",
+          "heading": "e^0.7 ≈ 2",
+          "body": "If the coefficient on full service history is 0.7, e to the 0.7 is about two.",
+          "items": [],
+          "manim_description": "odds ratio = e^β writes in; β=0.7 substitutes in and resolves to approximately 2."
+        }
+      },
+      "visual_sequence": [
+        "odds ratio = eᵝ writes in.",
+        "β = 0.7 substitutes into the exponent.",
+        "Result resolves to approximately 2."
+      ],
+      "sync_moments": [
+        "'coefficient ... is zero point seven' - substitution appears",
+        "'is about two' - result resolves"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1454,
+      "core_idea": "That gives a clean, checkable claim: complete service history roughly doubles the odds of a quick sale, which is why the model is used in banking, insurance and medicine.",
+      "takeaway": "A clean, checkable claim like 'doubles the odds' is rare among models and is why this one is used so widely.",
+      "engine": "remotion",
+      "engine_reason": "Stating the real-world claim and its industries of use is a spoken synthesis beat, not notation or a graph.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "The claim statement, followed by three industry chips."
+      },
+      "card": {
+        "title": "A claim you can check",
+        "purpose": "State the checkable real-world claim and where the model is used.",
+        "preview": {
+          "kicker": "WHY IT MATTERS",
+          "heading": "Roughly doubles the odds",
+          "body": "A clean, checkable claim, and very few models hand you one.",
+          "items": [
+            "Banking",
+            "Insurance",
+            "Medicine"
+          ],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "The claim sentence fades in.",
+        "Three industry chips fade in beneath it: banking, insurance, medicine."
+      ],
+      "sync_moments": [
+        "'roughly doubles the odds' - claim line settles",
+        "'banking, insurance and medicine' - chips appear"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1480,
+      "core_idea": "One half is only a default threshold, not a law; turning a probability into a decision is a separate choice governed by the cost of each kind of mistake.",
+      "takeaway": "The threshold is a separate, deliberate choice about the cost of mistakes, not baked into the model.",
+      "engine": "mixed",
+      "engine_reason": "The sigmoid curve with its threshold marker must stay visible while the text explains that the threshold is a separate, cost-driven choice; the point only lands if the movable marker and the explanation of what it costs are seen together.",
+      "layout": {
+        "type": "split-screen",
+        "left_width_percent": 40,
+        "right_width_percent": 60,
+        "notes": "Left: text on the two kinds of mistake and their cost. Right: the sigmoid with a 0.5 threshold line that can be seen as adjustable."
+      },
+      "card": {
+        "title": "The threshold is a choice",
+        "purpose": "Show that the 0.5 cutoff is a separate decision, not part of the model.",
+        "preview": {
+          "kicker": "ONE LAST THING",
+          "heading": "A default, not a law",
+          "body": "Turning a probability into a decision is governed by what your two kinds of mistake actually cost you.",
+          "items": [
+            "False positive: cost A",
+            "False negative: cost B"
+          ],
+          "manim_description": "The sigmoid curve stands with a threshold line at p=0.5; the line is highlighted to suggest it could sit elsewhere."
+        }
+      },
+      "visual_sequence": [
+        "Sigmoid curve stands on the right with a threshold line at 0.5.",
+        "Left column text reveals the two kinds of mistake.",
+        "The threshold line highlights, decoupled from the curve itself."
+      ],
+      "sync_moments": [
+        "'one half is a default threshold' - line highlights",
+        "'governed by what your two kinds of mistake' - left text settles"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade."
+    },
+    {
+      "start_word_index": 1534,
+      "core_idea": "Closing: logistic regression is an ordinary linear model living in log-odds space, with the sigmoid as the door back into probability; it's the same line, seen in different coordinates.",
+      "takeaway": "It is still a line. Only the coordinates you view it in have changed.",
+      "engine": "remotion",
+      "engine_reason": "A closing synthesis statement recapping the whole video is a text beat, not notation or a graph.",
+      "layout": {
+        "type": "centered-stack",
+        "notes": "The closing line assembles piece by piece, then holds."
+      },
+      "card": {
+        "title": "The same line, new coordinates",
+        "purpose": "Close by restating the mental model of logistic regression.",
+        "preview": {
+          "kicker": "THE MENTAL MODEL",
+          "heading": "A line, viewed differently",
+          "body": "The line is still a line. You are only looking at it in different coordinates.",
+          "items": [],
+          "manim_description": ""
+        }
+      },
+      "visual_sequence": [
+        "'An ordinary linear model' fades in.",
+        "'living in log odds space' settles beneath it.",
+        "'The line is still a line' lands last and holds."
+      ],
+      "sync_moments": [
+        "'the line is still a line' - final line lands and holds"
+      ],
+      "assets": [],
+      "transition_in": "Fade from black.",
+      "transition_out": "Fade to black."
+    }
   ]
 }

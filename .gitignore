@@ -34,12 +34,17 @@ scenes/scene-*/visual_plan.md
 
 # Rendered media and build outputs
 scenes/scene-*/renders/
+scenes/scene-*/manim/__pycache__/
 remotion/public/audio/
 remotion/public/manim/
 remotion/src/generated/
 remotion/src/scenes/
 output/
 status/
+
+# Per-scene generated Remotion components and render logs (samples, not pipeline code)
+scenes/scene-*/remotion/*.tsx
+scenes/scene-*/renders/*.log
 
 # Session logs and temporary files
 *.log

@@ -1,2 +1,0 @@
-import React from 'react'; import {ApprovedCard} from '../components/ApprovedCard'; import type {SceneProps} from '../types';
-export const Scene008: React.FC<SceneProps> = (p) => <ApprovedCard {...p} kicker="SYSTEMS VIEW" title="Context costs O(N²)" body="FlashAttention optimizes memory traffic; KV-caching avoids recomputation." items={["FlashAttention: smarter GPU reads/writes","KV-cache: store past K and V"]} mixed/>; export default Scene008;

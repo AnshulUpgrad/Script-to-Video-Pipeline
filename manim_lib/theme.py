@@ -83,3 +83,39 @@ def heading(text: str, size: int = SIZE_HEADING, color: ManimColor = TEXT):
 def math(expr: str, size: int = SIZE_MATH, color: ManimColor = TEXT):
     from manim import MathTex
     return MathTex(expr, font_size=size, color=color)
+
+
+def math_parts(*parts: str, size: int = SIZE_MATH, color: ManimColor = TEXT):
+    """
+    A multi-part equation whose pieces can be revealed separately.
+
+    Scenes assemble equations term by term on the words that name each
+    term, so they need the parts addressable rather than one glyph run.
+    """
+    from manim import MathTex
+    return MathTex(*parts, font_size=size, color=color)
+
+
+def chip(text: str, tone: ManimColor | None = None, lit: bool = True,
+         size: int = SIZE_LABEL):
+    """
+    A bordered label. The video's unit of "one feature", and the Manim
+    counterpart of Chip in remotion/src/components/explainer.tsx -- scenes
+    005 and 025 hand the same row of chips back and forth between the two
+    engines, so they have to look the same in both.
+    """
+    from manim import RoundedRectangle, VGroup
+
+    accent = tone or ACCENT
+    body = label(text, size, TEXT if lit else TEXT_DIM)
+    box = RoundedRectangle(
+        width=body.width + 0.60,
+        height=body.height + 0.46,
+        corner_radius=0.14,
+        color=accent if lit else BORDER,
+        stroke_width=STROKE_THIN,
+        fill_color=accent,
+        fill_opacity=0.10 if lit else 0.0,
+    )
+    box.move_to(body)
+    return VGroup(box, body)

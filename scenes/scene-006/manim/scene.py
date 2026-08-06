@@ -1,80 +1,67 @@
 """
-scene-006 | mixed | 34.67s -> 43.29s (8.62s)
+scene-006 | manim | 55.79s -> 74.58s (18.80s)
 
-"Each weight is updated by subtracting its gradient, scaled by the
-learning rate."
+"The obvious failure. A line has no ceiling and no floor. Feed it a
+nearly new car and it happily predicts a one point four probability of
+selling. Feed it a wreck with three hundred thousand kilometres and it
+predicts minus zero point three. Neither of those is a probability."
 
-Renders only the right 60% of the frame. The Remotion half carries the
-term glossary; this half assembles the update rule in LaTeX.
-
-The whole expression is laid out up front and revealed in pieces, so no
-term ever shifts position as later terms arrive. Nothing reflows while the
-viewer is reading it.
+Same axes, dots and naive line as scene 004 (all from manim_lib.logistic),
+continuing straight into the failure it sets up: two marked predictions
+that land outside [0, 1], with dashed guides down to the axes.
 """
 
-from manim import (
-    Circumscribe, FadeIn, Indicate, VGroup, DOWN, LEFT, ORIGIN, RIGHT, UP,
-)
+from manim import DOWN, UP, Dot, FadeIn
 
-from manim_lib import ExplainerScene, theme
+from manim_lib import ExplainerScene, cars, logistic, theme
+
+# The two example predictions the narration names, read off the same
+# naive line every scene in this run uses.
+HIGH_PREDICTION = 1.4
+LOW_PREDICTION = -0.3
 
 
 class Scene006(ExplainerScene):
     def construct(self):
-        t_lhs, t_grad, t_minus, t_eta = self.budget(1.0, 1.2, 0.9, 1.3)
+        ax = logistic.prob_axes(self)
+        x_label, y_label = logistic.prob_axis_labels(ax)
+        dots = logistic.binary_dots(ax)
+        line = logistic.naive_line(ax)
 
-        rule = VGroup(
-            theme.math(r"w", theme.SIZE_MATH, theme.TEXT),
-            theme.math(r"\leftarrow", theme.SIZE_MATH, theme.TEXT_DIM),
-            theme.math(r"w", theme.SIZE_MATH, theme.TEXT),
-            theme.math(r"-", theme.SIZE_MATH, theme.DANGER),
-            theme.math(r"\eta", theme.SIZE_MATH, theme.ACCENT_2),
-            theme.math(r"\frac{\partial L}{\partial w}", theme.SIZE_MATH, theme.ACCENT),
-        ).arrange(RIGHT, buff=0.22)
+        w, b = logistic._LINE_W, logistic._LINE_B
+        x_high = (HIGH_PREDICTION - b) / w
+        x_low = (LOW_PREDICTION - b) / w
 
-        w_new, arrow, w_old, minus, eta, grad = rule
+        self.play(FadeIn(ax), FadeIn(x_label), FadeIn(y_label), run_time=self.until(0.8))
+        self.play(FadeIn(dots), run_time=self.until(1.8))
+        self.play(FadeIn(line), run_time=self.until(3.0))
 
-        # Captions sit under their own term and are placed now, so they do
-        # not nudge the equation when they appear.
-        eta_cap = theme.label("learning rate", theme.SIZE_LABEL, theme.ACCENT_2)
-        eta_cap.next_to(eta, DOWN, buff=0.9)
-        grad_cap = theme.label("gradient", theme.SIZE_LABEL, theme.ACCENT)
-        grad_cap.next_to(grad, DOWN, buff=0.7)
+        # 'one point four probability' lands at scene-local 7.40s.
+        dot_high = Dot(ax.c2p(x_high, HIGH_PREDICTION), radius=0.11, color=theme.DANGER)
+        cap_high = theme.label(f"{HIGH_PREDICTION:.1f}", theme.SIZE_LABEL, theme.DANGER)
+        cap_high.next_to(dot_high, UP, buff=0.18)
+        guide_high_x = cars.guide(ax, (x_high, HIGH_PREDICTION), (x_high, ax.y_range[0]), color=theme.DANGER)
+        guide_high_y = cars.guide(ax, (x_high, HIGH_PREDICTION), (ax.x_range[0], HIGH_PREDICTION), color=theme.DANGER)
 
-        # No heading here: the Remotion column already carries "The update
-        # rule". Repeating it inside the Manim region would put the same words
-        # on screen twice.
-        #
-        # Fit the assembled rule to the region and centre the whole
-        # composition, captions included.
-        group = VGroup(rule, eta_cap, grad_cap)
-        usable_w, _ = self.safe(0.88)
-        if group.width > usable_w:
-            group.scale(usable_w / group.width)
-        group.move_to(ORIGIN)
-
-        # 1. Left side and the assignment.
         self.play(
-            FadeIn(VGroup(w_new, arrow, w_old), shift=RIGHT * 0.25),
-            run_time=t_lhs,
+            FadeIn(dot_high, scale=0.4),
+            FadeIn(cap_high),
+            run_time=self.until(7.40),
         )
+        self.play(FadeIn(guide_high_x), FadeIn(guide_high_y), run_time=self.until(9.0))
 
-        # 2. The gradient term.
-        self.play(FadeIn(grad, shift=LEFT * 0.3), run_time=t_grad * 0.7)
-        self.play(FadeIn(grad_cap, shift=UP * 0.15), run_time=t_grad * 0.3)
+        # 'minus zero point three' lands at scene-local 13.87s.
+        dot_low = Dot(ax.c2p(x_low, LOW_PREDICTION), radius=0.11, color=theme.DANGER)
+        cap_low = theme.label(f"{LOW_PREDICTION:.1f}", theme.SIZE_LABEL, theme.DANGER)
+        cap_low.next_to(dot_low, DOWN, buff=0.18)
+        guide_low_x = cars.guide(ax, (x_low, LOW_PREDICTION), (x_low, ax.y_range[0]), color=theme.DANGER)
+        guide_low_y = cars.guide(ax, (x_low, LOW_PREDICTION), (ax.x_range[0], LOW_PREDICTION), color=theme.DANGER)
 
-        # 3. Subtraction is the operative word in the narration here.
-        self.play(FadeIn(minus, scale=1.6), run_time=t_minus * 0.5)
-        self.play(Indicate(minus, color=theme.DANGER, scale_factor=1.35),
-                  run_time=t_minus * 0.5)
-
-        # 4. The learning rate scales the step.
-        self.play(FadeIn(eta, shift=UP * 0.35), run_time=t_eta * 0.45)
-        self.play(FadeIn(eta_cap, shift=UP * 0.15), run_time=t_eta * 0.2)
         self.play(
-            Circumscribe(VGroup(eta, grad), color=theme.ACCENT_2,
-                         stroke_width=theme.STROKE_THIN, buff=0.18),
-            run_time=t_eta * 0.35,
+            FadeIn(dot_low, scale=0.4),
+            FadeIn(cap_low),
+            run_time=self.until(13.87),
         )
+        self.play(FadeIn(guide_low_x), FadeIn(guide_low_y), run_time=self.until(15.5))
 
         self.hold()

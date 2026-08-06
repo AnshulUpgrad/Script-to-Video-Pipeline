@@ -33,6 +33,7 @@ input/script.txt
   -> planning/segment_spec.json    Claude's semantic decisions (hand-authored)
   -> scripts/segment.py            -> segments.json, scene folders, visual plans
   -> scripts/review_plan.py        detailed browser cards -> planning approval
+  -> scripts/sync_frames.py        word -> scene-local frame, for scene code
   -> scene code                    scenes/scene-XXX/{manim,remotion}/
   -> scripts/render_manim.py       transparent WebM assets
   -> scripts/build_timeline.py     -> remotion/src/generated/*
@@ -61,6 +62,20 @@ When the service details arrive: fill in `transcription/config.json`, set
 Animation beats are timed to the word that names them. Each scene's
 `visual_plan.md` lists its synchronisation moments, and scene code carries
 the frame numbers those words fall on.
+
+Those numbers come from `scripts/sync_frames.py`, which converts a word to
+an offset from the start of its own scene -- the form both engines want,
+since Remotion's `useCurrentFrame()` inside a Sequence is scene-local and
+Manim's clock restarts per scene:
+
+```bash
+./.venv/Scripts/python.exe scripts/sync_frames.py scene-007
+./.venv/Scripts/python.exe scripts/sync_frames.py scene-007 "straight line" "plus b"
+```
+
+Remotion scenes take those frames directly. Manim scenes pass the seconds
+to `self.until(t)`, which returns the run time carrying the current
+animation up to that moment.
 
 ## Segmentation
 
@@ -102,6 +117,26 @@ for the two engines. Change one and you must change the other, or a mixed
 scene will show a Manim graph on one palette beside a Remotion panel on
 another.
 
+## Recurring objects live in shared modules
+
+A figure that appears in more than one scene is built in one place, never
+per scene. Twenty scenes draw the same car chart and ten draw the same
+projection; if each built its own, the cuts between them would flicker and
+the video would stop reading as one continuous object.
+
+- `manim_lib/cars.py` -- the dataset, its real least-squares fit, the
+  canonical axes, residuals and squares, and the column vectors.
+- `manim_lib/space.py` -- the span-and-projection figure, drawn as a 2D
+  oblique projection rather than with `ThreeDScene`.
+- `manim_lib/plot.py` -- axes for the few scenes plotting something else.
+- `remotion/src/components/explainer.tsx` -- the car table, feature chips,
+  comparison columns and the mixed-scene left column.
+
+Where a scene quotes a number, it comes from the data. `cars.py` fits by
+ordinary least squares over a fixed seeded dataset, so the best-fit line
+really does pass through the mean point, and the car the narration follows
+really is off by forty thousand rupees.
+
 ## Scene isolation
 
 Scene code lives in `scenes/scene-XXX/`. A scene is regenerated on its own:
@@ -137,10 +172,20 @@ file. Do not rewrite unrelated scenes to work around a failure.
 
 A Manim asset must match its segment's duration, because Remotion has
 already reserved that frame range. `ExplainerScene.hold()` pads the tail and
-overshoots by two frames. Every `self.play()` draws its `run_time` from one
-`self.budget(...)` call -- mixing budgeted and hardcoded run_times is what
-makes scenes overrun. Overruns are reported by the renderer, not silently
-clipped.
+overshoots by two frames. Overruns are reported by the renderer, not
+silently clipped.
+
+Every `self.play()` draws its `run_time` from one of two mechanisms, and a
+scene uses one or the other, never both:
+
+- `self.until(t)` -- carries the animation up to scene-local second `t`.
+  Preferred: it pins beats to the words that name them, and because it
+  reads the real elapsed clock, adding a beat does not shift every later
+  cue. Pair it with `self.wait_until(t)` to hold before a beat.
+- `self.budget(*weights)` -- divides the segment by weight, for scenes
+  whose beats are evenly paced.
+
+Mixing either with a hardcoded `run_time` is what makes scenes overrun.
 
 ## Environment notes
 

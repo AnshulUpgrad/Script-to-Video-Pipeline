@@ -37,7 +37,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 
-PROJECT_NAME = "neural-network-explainer"
+PROJECT_NAME = "logistic-regression-explainer"
 WIDTH, HEIGHT, FPS = 1920, 1080, 30
 
 
